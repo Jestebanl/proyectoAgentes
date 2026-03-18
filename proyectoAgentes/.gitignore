@@ -1,0 +1,6 @@
+.env
+Scripts
+__pycache__
+Include
+Lib
+pyvenv.cfg
