@@ -6,7 +6,7 @@
       "command": [
         "cmd", 
         "/c", 
-        "Scripts\\activate && python main.py"
+        "venv\\Scripts\\activate && python main.py"
       ]
     }
   }
