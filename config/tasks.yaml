@@ -9,7 +9,7 @@ definir_arquitectura:
 
 crear_interfaz:
   description: >
-    1. Escribe el HTML para la página principal: debe incluir secciones por categoría (ej. Shooter, MMORPG), mostrando una cuadrícula para 5 juegos por sección los cuales deben mostrarse en formato de tarjeta con imagen, título y precio, y un botón destacado de "Ver más".
+    1. Escribe el HTML para la página principal: debe incluir secciones por categoría(category), mostrando una cuadrícula para 5 juegos por sección los cuales deben mostrarse en formato de tarjeta con imagen(thumbnail), título(title) y descripcion corta(short_description) sacado de la API, y un botón destacado de "Ver más".
     2. Escribe el HTML para la página de categoría (category.html): una cuadrícula completa que mostrará todos los juegos de esa categoría.
     3. Aplica ESTRICTAMENTE el diseño de Steam mediante CSS puro (colores oscuros, tarjetas interactivas).
   expected_output: >
@@ -18,12 +18,12 @@ crear_interfaz:
 
 programar_logica:
   description: >
-    1. Escribe el JavaScript para hacer fetch a la API. Para obtener todos los juegos, debes usar ESTRICTAMENTE esta estructura:
+    1. Escribe el JavaScript para hacer fetch a la API, carga los scripts como tipo modulo. Para obtener todos los juegos, debes usar ESTRICTAMENTE esta estructura y mete la apiKey directamente en el código (no uses variables de entorno ni archivos de configuración):
        const url = 'https://free-to-play-games-database.p.rapidapi.com/api/games';
        const options = { method: 'GET', headers: { 'x-rapidapi-key': '0e7c6880c0msh3d61fdd00be7d05p145c0bjsn5a8a25ec9e11', 'x-rapidapi-host': 'free-to-play-games-database.p.rapidapi.com', 'Content-Type': 'application/json' } };
        try { const response = await fetch(url, options); const result = await response.json(); /* tu logica */ } catch (error) { console.error(error); }
     
-    2. En la página principal: procesa los datos y extrae diferentes categorías, muestra solo los primeros 5 juegos de cada una y haz que el botón "Ver más" redirija pasando la categoría (ej: category.html?category=shooter).
+    2. En la página principal: procesa los datos y extrae diferentes categorías, en la respuesta de la API https://free-to-play-games-database.p.rapidapi.com/api/games las categorias son los valores únicos del campo "genre", muestra solo los primeros 5 juegos de cada una en fila ocupando todo el ancho y haz que el botón "Ver más" redirija pasando la categoría (ej: category.html?category=shooter).
     
     3. En la página de categoría (category.html), lee el parámetro "category" de la URL y haz fetch ESTRICTAMENTE así:
        const categoryParam = /* leer de URL */;
