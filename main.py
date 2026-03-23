@@ -15,7 +15,7 @@ mcp = FastMCP(
 )
 
 @mcp.tool
-def obtener_instrucciones_tienda() -> str:
+def crearApp() -> str:
     """
     Herramienta que ejecuta un equipo de agentes de IA (Arquitecto, Frontend, Backend, Auditor).
     Devuelve las instrucciones detalladas, la arquitectura y el código base 

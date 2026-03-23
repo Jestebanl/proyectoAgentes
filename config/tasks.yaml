@@ -1,46 +1,102 @@
 definir_arquitectura:
   description: >
-    1. Define la estructura de ficheros para una web con dos vistas/páginas: Inicio y Detalle de Categoría.
-    2. Documenta cómo se organizará el código para cumplir la "Responsabilidad única".
-    3. Define cómo se conectará a la API de RapidAPI, centralizando la configuración de los headers.
+    1. Define la estructura de ficheros para una web con tres vistas: login.html,
+       index.html y category.html.
+    2. Documenta cómo se organizará el código para cumplir la Responsabilidad única
+       (un fichero JS por página: login.js, app.js, category.js, y un config.js
+       centralizado para la API key).
+    3. Define cómo se conectará a RapidAPI centralizando la API key en config.js
+       exportado como módulo ES6, nunca hardcodeada en otros ficheros.
+    4. Define la guía de estilos Steam: colores (#1b2838, #2a475e, #66c0f4),
+       tipografía, espaciado y breakpoints responsive.
+    5. Define la arquitectura SEO: meta etiquetas requeridas en cada página
+       (title, description, og:title, og:description, og:image).
+    6. Define la arquitectura de protección de rutas: index.html y category.html
+       deben comprobar al inicio si hay sesión en localStorage y redirigir a
+       login.html si no la hay.
   expected_output: >
-    Un documento markdown con el árbol de directorios, la arquitectura de navegación y la guía de estilos.
+    Un documento markdown con el árbol de directorios, la arquitectura de navegación
+    con protección de rutas, la guía de estilos y la estrategia SEO.
   agent: arquitecto_software
 
 crear_interfaz:
   description: >
-    1. Escribe el HTML para la página principal: debe incluir secciones por categoría(category), mostrando una cuadrícula para 5 juegos por sección los cuales deben mostrarse en formato de tarjeta con imagen(thumbnail), título(title) y descripcion corta(short_description) sacado de la API, y un botón destacado de "Ver más".
-    2. Escribe el HTML para la página de categoría (category.html): una cuadrícula completa que mostrará todos los juegos de esa categoría.
-    3. Aplica ESTRICTAMENTE el diseño de Steam mediante CSS puro (colores oscuros, tarjetas interactivas).
+    1. Escribe login.html: formulario con campos usuario y contraseña, botón de
+       acceso, mensaje de error visible en DOM, estilo Steam. Sin eventos inline.
+       Con meta etiquetas SEO. Con ARIA labels en el formulario.
+    2. Escribe index.html: secciones por categoría mostrando 5 juegos en tarjeta
+       con thumbnail, title y short_description, botón "Ver más" por categoría.
+       Meta etiquetas SEO. ARIA roles y labels. Sin eventos inline.
+    3. Escribe category.html: cuadrícula completa de juegos de la categoría
+       seleccionada. Meta etiquetas SEO. ARIA roles. Sin eventos inline.
+    4. Escribe styles.css: estilo Steam estricto (#1b2838, #2a475e, #66c0f4),
+       tarjetas interactivas con hover, diseño responsive con media queries para
+       móvil (max-width: 768px) y tablet (max-width: 1024px). Sin código CSS repetido,
+       usando variables CSS (--color-bg, --color-card, --color-accent).
   expected_output: >
-    El código fuente completo de los ficheros HTML (index.html, category.html) y styles.css.
+    Código fuente completo de login.html, index.html, category.html y styles.css.
   agent: desarrollador_frontend
 
 programar_logica:
   description: >
-    1. Escribe el JavaScript para hacer fetch a la API, carga los scripts como tipo modulo. Para obtener todos los juegos, debes usar ESTRICTAMENTE esta estructura y mete la apiKey directamente en el código (no uses variables de entorno ni archivos de configuración):
-       const url = 'https://free-to-play-games-database.p.rapidapi.com/api/games';
-       const options = { method: 'GET', headers: { 'x-rapidapi-key': '0e7c6880c0msh3d61fdd00be7d05p145c0bjsn5a8a25ec9e11', 'x-rapidapi-host': 'free-to-play-games-database.p.rapidapi.com', 'Content-Type': 'application/json' } };
-       try { const response = await fetch(url, options); const result = await response.json(); /* tu logica */ } catch (error) { console.error(error); }
-    
-    2. En la página principal: procesa los datos y extrae diferentes categorías, en la respuesta de la API https://free-to-play-games-database.p.rapidapi.com/api/games las categorias son los valores únicos del campo "genre", muestra solo los primeros 5 juegos de cada una en fila ocupando todo el ancho y haz que el botón "Ver más" redirija pasando la categoría (ej: category.html?category=shooter).
-    
-    3. En la página de categoría (category.html), lee el parámetro "category" de la URL y haz fetch ESTRICTAMENTE así:
-       const categoryParam = /* leer de URL */;
-       const url = `https://free-to-play-games-database.p.rapidapi.com/api/games?category=${categoryParam}`;
-       // Usa las mismas options de arriba.
-       
-    4. Utiliza EXCLUSIVAMENTE addEventListener y convierte el result a JSON (no a text) para poder pintar los juegos en el DOM.
+    1. Escribe config.js: exporta como módulo ES6 la API key y el host de RapidAPI.
+       Exporta también la función buildOptions() que devuelve el objeto options con
+       los headers correctos.
+
+    2. Escribe login.js: carga como módulo. Al cargar la página, si ya hay sesión en
+       localStorage (clave: "user_session"), redirige a index.html. El formulario usa
+       addEventListener en submit. Valida que los campos no estén vacíos mostrando
+       error en el DOM. Comprueba credenciales contra localStorage (clave: "users").
+       Si no hay usuarios registrados, crea un usuario por defecto (admin/admin123).
+       Si las credenciales son correctas, guarda la sesión y redirige a index.html.
+       Si son incorrectas, muestra mensaje de error en el DOM.
+
+    3. Escribe app.js: carga como módulo. Al iniciar, comprueba sesión en localStorage,
+       si no hay redirige a login.html. Implementa rate limiting: guarda timestamps de
+       peticiones en localStorage (clave: "api_requests"), máximo 5 peticiones por
+       minuto, si se supera muestra error en DOM. Usa performance.now() antes y después
+       del fetch para medir tiempo de carga y mostrarlo en consola. Importa buildOptions
+       desde config.js. Hace fetch a:
+         https://free-to-play-games-database.p.rapidapi.com/api/games
+       Maneja errores de red con try/catch mostrando mensaje amigable en el DOM
+       (no solo console.error). Extrae categorías únicas del campo "genre". Muestra
+       5 juegos por categoría en tarjetas. El botón "Ver más" redirige a
+       category.html?category=GENERO. Añade botón de logout que limpia la sesión
+       de localStorage y redirige a login.html.
+
+    4. Escribe category.js: carga como módulo. Comprueba sesión, si no hay redirige
+       a login.html. Implementa el mismo rate limiting que app.js (reutiliza la lógica
+       desde un módulo compartido utils.js). Lee el parámetro "category" de la URL.
+       Valida que el parámetro no esté vacío, si lo está muestra error en DOM y no
+       hace fetch. Hace fetch a:
+         https://free-to-play-games-database.p.rapidapi.com/api/games?category=PARAM
+       Con try/catch y mensaje de error en DOM. Mide rendimiento con performance.now().
+       Muestra todos los juegos de la categoría en cuadrícula.
+
+    5. Escribe utils.js: módulo compartido que exporta checkSession() para verificar
+       localStorage y redirigir, checkRateLimit() para controlar máximo de peticiones,
+       y showError(message, containerId) para mostrar errores en el DOM.
   expected_output: >
-    El código fuente completo de los ficheros JS manejando el fetch con headers, el filtrado y la navegación.
+    Código fuente completo de config.js, login.js, app.js, category.js y utils.js.
   agent: desarrollador_javascript
 
 auditar_proyecto:
   description: >
-    1. Analiza el código HTML, CSS y JS.
-    2. Verifica que el objeto "options" con las claves de RapidAPI esté presente en los fetch.
-    3. Comprueba que no hay eventos inline en el HTML.
-    4. Asegura que la estética general respeta los colores de Steam.
+    1. Verifica que config.js existe y que la API key NO aparece hardcodeada en
+       ningún otro fichero JS.
+    2. Comprueba que login.js implementa correctamente la autenticación con
+       localStorage y redirige si ya hay sesión.
+    3. Verifica que index.html y category.html protegen la ruta comprobando sesión.
+    4. Confirma que el rate limiting está implementado en utils.js y usado en
+       app.js y category.js.
+    5. Verifica que los errores se muestran en el DOM (no solo console.error).
+    6. Comprueba que hay meta etiquetas SEO en los tres HTML.
+    7. Valida que styles.css usa variables CSS y tiene media queries responsive.
+    8. Confirma que hay ARIA labels y roles semánticos en los formularios y tarjetas.
+    9. Verifica que se usa performance.now() para métricas de carga.
+    10. Busca eventos inline en HTML y código JS repetido fuera de utils.js.
+    11. Confirma que la estética respeta los colores Steam en todos los ficheros.
   expected_output: >
-    Un reporte final de auditoría y los bloques de código definitivos listos para que Opencode los escriba.
+    Un reporte final de auditoría indicando qué pasa y qué falla, con los bloques
+    de código corregidos listos para que Opencode los escriba.
   agent: auditor_calidad
